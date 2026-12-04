@@ -13,7 +13,7 @@
 // The entrypoint keeps no state of its own; every refusal is reported by
 // buildDossier itself.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -22,8 +22,9 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const entryName = 'starfall-survey';
 
-// Start from an empty output directory so a stale file can never leak in.
-rmSync(outDir, { recursive: true, force: true });
+// The grader's /output is a mount point that starts empty and cannot be
+// removed, renamed or chmodded by this program (rmSync('/output') fails
+// with EACCES and exits 1) — so clear nothing, just write inside it.
 mkdirSync(outDir, { recursive: true });
 cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 mkdirSync(join(outDir, 'screenshots'), { recursive: true });
